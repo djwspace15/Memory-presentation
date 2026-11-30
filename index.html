@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Презентация: Компьютерная память</title>
+  <style>
+    /*ОБЩИЙ МАКЕТ*/
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Aptos', 'Segoe UI', sans-serif;
+      background: #1e1e24;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 0;
+      gap: 36px;
+      overflow-x: hidden;
+    }
+
+    .slide {
+      width: 80vw; 
+      max-width: 1400px;
+      aspect-ratio: 16 / 9;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-color: #eef5f8;
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      padding: 4.5% 5.5%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #111111;
+      overflow: hidden;
+      /* Плавное масштабирование и затенение от центра слайда при скролле */
+      transform-origin: center center;
+      will-change: transform, filter;
+      transition: box-shadow 0.35s ease;
+    }
+
+    /* Плавное появление элементов внутри слайда при попадании в кадр */
+    .slide-anim-item {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide.is-visible .slide-anim-item {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .slide-title {
+      font-size: clamp(22px, 2.5vw, 38px);
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .slide-title.center {
+      text-align: center;
+    }
+
+    .slide img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 20px;
+      transition: transform 0.3s ease;
+    }
+
+    /* Лёгкий отклик изображений при наведении */
+    .slide img:hover {
+      transform: scale(1.06);
+    }
+
+    /*МОДИФИКАТОРЫ РАСКЛАДКИ*/
+
+    .layout-split {
+      display: flex;
+      align-items: center;
+      gap: 4%;
+      height: 82%;
+    }
+
+    .layout-split.reverse {
+      flex-direction: row-reverse;
+    }
+
+    .layout-split .text {
+      flex: 1.15;
+    }
+
+    .layout-split .media {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .text p {
+      margin-bottom: 1em;
+    }
+
+    .text ul {
+      padding-left: 1.2em;
+    }
+
+    .text li {
+      margin-bottom: 0.75em;
+    }
+
+    .layout-cols {
+      display: flex;
+      gap: 3.5%;
+      align-items: flex-start;
+      height: 20%;
+    }
+
+    .layout-cols + .media {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      margin-top: 2%;
+    }
+
+    .layout-cols .col {
+      flex: 1;
+      text-align: center;
+    }
+
+    .layout-bottom-media {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 78%;
+    }
+
+    .layout-bottom-media .cols-row {
+      display: flex;
+      gap: 4%;
+    }
+
+    .layout-bottom-media .col {
+      flex: 1;
+    }
+
+    .layout-bottom-media .media {
+      height: 60%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .layout-center-media {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 84%;
+    }
+
+    .layout-center-media .lead {
+      text-align: center;
+    }
+
+    .layout-center-media .cols-with-center {
+      display: flex;
+      align-items: center;
+      gap: 3%;
+      height: 76%;
+    }
+
+    .layout-center-media .side-col {
+      flex: 0.85;
+      text-align: center;
+    }
+
+    .layout-center-media .media {
+      flex: 1.3;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .layout-three-with-media {
+      display: flex;
+      gap: 3%;
+      align-items: stretch;
+      height: 80%;
+    }
+
+    .layout-three-with-media .col {
+      flex: 1;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .layout-three-with-media .media {
+      height: 85%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 2%;
+    }
+
+    th, td {
+      border: 1px solid #7ab8a6;
+      padding: 0.55em 0.8em;
+      text-align: left;
+      transition: background-color 0.2s ease;
+    }
+
+    tbody tr:hover td {
+      background-color: rgba(122, 184, 166, 0.16);
+    }
+
+    th {
+      font-weight: 700;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .slide,
+      .slide-anim-item,
+      .slide img,
+      th,
+      td {
+        transition: none !important;
+        transform: none !important;
+        filter: none !important;
+        opacity: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <section class="slide" style="background-image: url('images/bg.jpg');">
+    <h1 class="slide-title">Понятие и назначение памяти</h1>
+    <div class="layout-split">
+      <div class="text">
+        <p><strong>Компьютерная память</strong> — совокупность устройств и среды для хранения данных и программного кода.</p>
+        <ul>
+          <li><strong>Три базовые операции:</strong> запись (сохранение), хранение и считывание информации.</li>
+          <li><strong>Двоичный принцип:</strong> любая информация представляется в виде последовательности битов (0 и 1).</li>
+          <li>Без памяти невозможна работа процессора, так как ему негде брать инструкции и сохранять промежуточные итоги вычислений.</li>
+        </ul>
+      </div>
+      <div class="media">
+        <img src="images/k1.png" alt="">
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" style="background-image: url('images/bg.jpg');">
+    <h1 class="slide-title">Иерархия компьютерной памяти</h1>
+    <div class="layout-split reverse">
+      <div class="text">
+        <p>Память строится по принципу баланса: <strong>чем быстрее память, тем она дороже и меньше по объему.</strong></p>
+        <ul>
+          <li><strong>Вершина пирамиды:</strong> регистры процессора и кэш-память (максимальная скорость, единицы мегабайт).</li>
+          <li><strong>Середина:</strong> оперативная память (ОЗУ) — баланс скорости и объема для текущих задач.</li>
+          <li><strong>Основание:</strong> внешние накопители (SSD, HDD) — гигантские объемы хранения при меньшей скорости доступа.</li>
+        </ul>
+      </div>
+      <div class="media">
+        <img src="images/k2.png" alt="">
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" style="background-image: url('images/bg.jpg');">
+    <h1 class="slide-title center">Энергозависимая и энергонезависимая память</h1>
+    <div class="layout-bottom-media">
+      <div class="cols-row">
+        <div class="col">
+          <p><strong>Энергозависимая (Volatile):</strong> хранит данные только при подаче электричества. При выключении ПК информация стирается. <em>Примеры:</em> регистры, кэш, ОЗУ (RAM).</p>
+        </div>
+        <div class="col">
+          <p><strong>Энергонезависимая (Non-volatile):</strong> сохраняет данные даже при полном обесточивании системы. <em>Примеры:</em> ПЗУ (ROM), SSD, HDD, USB-флешки.</p>
+        </div>
+      </div>
+      <div class="media">
+        <img src="images/k3.png" alt="" width="800">
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" style="background-image: url('images/bg.jpg');">
+    <h1 class="slide-title center">Ключевые параметры:<br>ёмкость, скорость и время доступа</h1>
+    <div class="layout-cols">
+      <div class="col">
+        <p><strong>Ёмкость (объём):</strong> максимальное количество данных, которое способно вместить устройство (измеряется в ГБ, ТБ).</p>
+      </div>
+      <div class="col">
+        <p><strong>Время доступа (латентность):</strong> задержка от момента запроса процессора до начала чтения/записи (наносекунды для ОЗУ, миллисекунды для HDD).</p>
+      </div>
+      <div class="col">
+        <p><strong>Скорость передачи (пропускная способность):</strong> объём данных, передаваемых за единицу времени (МБ/с или ГБ/с).</p>
+      </div>
+    </div>
+    <div class="media">
+      <img src="images/k4.png" alt="">
+    </div>
+  </section>
+
+  <section class="slide" style="background-image: url('images/bg.jpg');">
+    <h1 class="slide-title">Разрядность, тактовая частота и тайминги</h1>
+    <div class="layout-split reverse">
+      <div class="text">
+        <ul>
+          <li><strong>Тактовая частота (МГц):</strong> количество тактов работы в секунду. Чем выше частота, тем больше операций выполняется за единицу времени.</li>
+          <li><strong>Разрядность шины:</strong> количество бит, передаваемых за один такт (например, 64 бита на один канал).</li>
+          <li><strong>Тайминги (задержки):</strong> паузы между подачей команды и получением отклика (например, CL16, CL32). Меньшие тайминги означают более быстрый отклик.</li>
+        </ul>
+      </div>
+      <div class="media">
+        <img src="images/k5.png" alt="">
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" style="background-image: url('images/bg.jpg');">
+    <h1 class="slide-title">Внутренняя память: регистры и кэш (L1, L2, L3)</h1>
+    <div class="layout-split">
+      <div class="text">
+        <p><strong>Регистры:</strong> сверхбыстрые ячейки внутри ядра процессора для хранения текущих операндов.</p>
+        <p><strong>Кэш-память (SRAM):</strong> буфер между ядрами CPU и медленной ОЗУ. Хранит часто используемые данные.</p>
+      </div>
+      <div class="media">
+        <div style="width: 100%;">
+          <p><strong>Уровни кэша:</strong><br>
+          L1 — самый быстрый и маленький (внутри ядра);<br>
+          L2 — больше и чуть медленнее;<br>
+          L3 — общий для всех ядер процессора.</p>
+          <img src="images/k6.png" alt="">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" style="background-image: url('images/bg.jpg');">
+    <h1 class="slide-title">Оперативная память (RAM) и стандарты DDR</h1>
+    <div class="layout-split reverse">
+      <div class="text">
+        <p><strong>ОЗУ (DRAM):</strong> рабочая область, куда загружаются ОС, запущенные программы и открытые файлы.</p>
+        <p><strong>Принцип работы:</strong> данные хранятся в микроконденсаторах, которые требуют постоянной регенерации заряда.</p>
+        <p><strong>Эволюция DDR:</strong> от DDR3 и массовой DDR4 (до 3200+ МГц) к современной DDR5 (частоты от 4800 до 8000+ МГц, повышенная энергоэффективность).</p>
+      </div>
+      <div class="media">
+        <img src="images/k7.jpg" alt="">
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" style="background-image: url('images/bg.jpg');">
+    <h1 class="slide-title">ПЗУ (ROM) и базовая система ввода-вывода</h1>
+    <div class="layout-split">
+      <div class="text">
+        <p><strong>ПЗУ (Read-Only Memory):</strong> энергонезависимая память для хранения критически важных системных инструкций.</p>
+        <p><strong>BIOS / UEFI:</strong> микропрограмма в ПЗУ, которая первой запускается при включении ПК, проверяет оборудование (POST) и передает управление ОС.</p>
+        <p>Современные чипы ПЗУ (Flash ROM) позволяют обновлять прошивку материнской платы без замены микросхемы.</p>
+      </div>
+      <div class="media">
+        <img src="images/k8.png" alt="">
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" style="background-image: url('images/bg.jpg');">
+    <h1 class="slide-title center">Накопители на жёстких магнитных дисках (HDD)</h1>
+    <div class="layout-center-media">
+      <p class="lead"><strong>Принцип работы:</strong> магнитная запись данных на вращающиеся алюминиевые или стеклянные пластины с помощью считывающей головки.</p>
+      <div class="cols-with-center">
+        <div class="side-col">
+          <p><strong>Плюсы:</strong> низкая стоимость за 1 ГБ, огромная ёмкость (до 20+ ТБ), долгий срок хранения в архивах.</p>
+        </div>
+        <div class="media">
+          <img src="images/k9.png" alt="">
+        </div>
+        <div class="side-col">
+          <p><strong>Минусы:</strong> низкая скорость чтения/записи, шум, нагрев и высокая чувствительность к ударам и вибрациям.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" style="background-image: url('images/bg.jpg');">
+    <h1 class="slide-title center">Твердотельные накопители (SSD)</h1>
+    <div class="layout-three-with-media">
+      <div class="col">
+        <p><strong>Принцип работы:</strong> хранение данных в энергонезависимых ячейках флеш-памяти NAND без движущихся механических частей.</p>
+      </div>
+      <div class="col">
+        <div class="media">
+          <img src="images/k10.png" alt="">
+        </div>
+        <p><strong>Форм-факторы и интерфейсы:</strong> классические 2.5" SATA (до 550 МБ/с) и скоростные M.2 NVMe, работающие по шине PCIe (от 3500 до 14 000+ МБ/с)</p>
+      </div>
+      <div class="col">
+        <p><strong>Преимущества:</strong> мгновенный отклик, бесшумность, компактность и устойчивость к тряске.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" style="background-image: url('images/bg.jpg');">
+    <h1 class="slide-title">Архитектура NAND: SLC, MLC, TLC и QLC</h1>
+    <div class="layout-split">
+      <div class="text">
+        <p>Различие заключается в том, сколько бит информации хранится в одной ячейке памяти:</p>
+        <p><strong>SLC (1 бит):</strong> максимальная скорость и ресурс перезаписи, высокая цена (серверный сегмент).</p>
+        <p><strong>MLC (2 бита):</strong> высокий ресурс и стабильность (профессиональные накопители).</p>
+        <p><strong>TLC (3 бита):</strong> золотой стандарт для массовых ПК — оптимальный баланс цены, скорости и долговечности.</p>
+        <p><strong>QLC (4 бита):</strong> максимальный объём за минимальную цену, но ниже ресурс и скорость при заполнении.</p>
+      </div>
+      <div class="media">
+        <img src="images/k11.png" alt="">
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" style="background-image: url('images/bg.jpg');">
+    <h1 class="slide-title center">Сравнительный анализ:<br>HDD против SSD</h1>
+    <table>
+      <thead>
+        <tr>
+          <th>Критерий</th>
+          <th>HDD</th>
+          <th>SSD (NVMe)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Скорость чтения/записи</strong></td>
+          <td>100 – 200 МБ/с</td>
+          <td>3 500 – 14 000 МБ/с</td>
+        </tr>
+        <tr>
+          <td><strong>Время доступа</strong></td>
+          <td>~10–15 мс</td>
+          <td>~0.05–0.1 мс</td>
+        </tr>
+        <tr>
+          <td><strong>Надёжность при ударах</strong></td>
+          <td>Низкая (механика)</td>
+          <td>Высокая (нет подвижных частей)</td>
+        </tr>
+        <tr>
+          <td><strong>Цена за 1 ГБ</strong></td>
+          <td>Низкая (выгодно для архивов)</td>
+          <td>Средняя / выше</td>
+        </tr>
+        <tr>
+          <td><strong>Основное применение</strong></td>
+          <td>Хранение фото, видео, бэкапов</td>
+          <td>ОС, игры, рабочие программы</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="slide" style="background-image: url('images/bg.jpg');">
+    <h1 class="slide-title">Внешние накопители и<br>облачные хранилища</h1>
+    <div class="layout-split reverse">
+      <div class="text">
+        <p><strong>Портативные носители:</strong> USB-флеш-накопители, карты памяти (SD, microSD) и внешние SSD для быстрого переноса данных между устройствами.</p>
+        <p><strong>Облачная память:</strong> хранение данных на удалённых серверах в дата-центрах с доступом через интернет.</p>
+        <p><strong>Плюсы облака:</strong> доступ с любого устройства, автоматическое резервное копирование и совместная работа в реальном времени.</p>
+      </div>
+      <div class="media">
+        <img src="images/k12.png" alt="">
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" style="background-image: url('images/bg.jpg');">
+    <h1 class="slide-title center">Итоги и будущее компьютерной памяти</h1>
+    <div class="layout-three-with-media">
+      <div class="col">
+        <p><strong>Эффективность</strong> компьютера зависит от слаженной работы всей иерархии памяти: от сверхбыстрых регистров до вместительных SSD.</p>
+      </div>
+      <div class="col">
+        <p><strong>Тренды развития:</strong> переход на высокоскоростную память <strong>DDR5 / DDR6</strong>, массовое внедрение шин <strong>PCIe 5.0 / 6.0</strong> и многослойной <strong>3D NAND</strong> (более 200–300 слоёв).</p>
+        <div class="media">
+          <img src="images/k13.png" alt="">
+        </div>
+      </div>
+      <div class="col">
+        <p><strong>Технологии будущего:</strong> разработка универсальной памяти (<strong>MRAM, ReRAM</strong>), объединяющей скорость ОЗУ и энергонезависимость SSD.</p>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (() => {
+      // =========================================================================
+      // НАСТРОЙКА АНИМАЦИЙ СЛАЙДОВ ПРИ ПРОКРУТКЕ
+      // MAX_SCALE — максимальный масштаб слайда в центре экрана (1.06 = +6%)
+      // MIN_SCALE — масштаб слайда за пределами зоны увеличения (0.96 = -4%)
+      // MIN_BRIGHTNESS — яркость дальних слайдов (0.62 = лёгкое затенение)
+      // MAX_BRIGHTNESS — яркость слайда в центре экрана (1 = без затемнения)
+      // EFFECT_RADIUS_RATIO — доля высоты окна от центра экрана, на которой
+      //   плавно меняются масштаб и затенение (0.72)
+      // =========================================================================
+      const MAX_SCALE = 1.11;
+      const MIN_SCALE = 0.94;
+      const MIN_BRIGHTNESS = 0.62;
+      const MAX_BRIGHTNESS = 1.0;
+      const EFFECT_RADIUS_RATIO = 0.72;
+
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let ticking = false;
+
+      // Подготавливаем внутренние блоки для плавного каскадного появления
+      slides.forEach((slide) => {
+        const items = slide.querySelectorAll('.slide-title, .text, .media, .col, table');
+        items.forEach((el, idx) => {
+          el.classList.add('slide-anim-item');
+          el.style.transitionDelay = `${Math.min(idx * 70, 280)}ms`;
+        });
+      });
+
+      // Появление содержимого слайда при входе в область просмотра
+      if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+              }
+            });
+          },
+          { threshold: 0.18 }
+        );
+        slides.forEach((slide) => observer.observe(slide));
+      } else {
+        slides.forEach((slide) => slide.classList.add('is-visible'));
+      }
+
+      function updateSlidesOnScroll() {
+        if (prefersReducedMotion) {
+          ticking = false;
+          return;
+        }
+
+        const viewportCenterY = window.innerHeight / 2;
+        const effectRadius = Math.max(window.innerHeight * EFFECT_RADIUS_RATIO, 1);
+
+        for (const slide of slides) {
+          const rect = slide.getBoundingClientRect();
+          const slideCenterY = rect.top + rect.height / 2;
+          const distance = Math.abs(viewportCenterY - slideCenterY);
+
+          // 0 в центре экрана, 1 на границе зоны эффекта
+          const normalized = Math.min(distance / effectRadius, 1);
+
+          // Плавная кривая без резких границ на входе и выходе
+          const closeness = 0.5 * (1 + Math.cos(Math.PI * normalized));
+
+          const scale = MIN_SCALE + (MAX_SCALE - MIN_SCALE) * closeness;
+          const brightness = MIN_BRIGHTNESS + (MAX_BRIGHTNESS - MIN_BRIGHTNESS) * closeness;
+          const shadowAlpha = (0.32 + 0.22 * closeness).toFixed(2);
+
+          slide.style.transform = `scale(${scale.toFixed(4)})`;
+          slide.style.filter = `brightness(${brightness.toFixed(3)})`;
+          slide.style.boxShadow = `0 ${Math.round(10 + 10 * closeness)}px ${Math.round(24 + 14 * closeness)}px rgba(0, 0, 0, ${shadowAlpha})`;
+        }
+
+        ticking = false;
+      }
+
+      function onScrollOrResize() {
+        if (!ticking) {
+          window.requestAnimationFrame(updateSlidesOnScroll);
+          ticking = true;
+        }
+      }
+
+      window.addEventListener('scroll', onScrollOrResize, { passive: true });
+      window.addEventListener('resize', onScrollOrResize, { passive: true });
+
+      updateSlidesOnScroll();
+    })();
+  </script>
+
+</body>
+</html>
